@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camion Net — Pouvons-nous laver chez vous ?</title>
+<meta name="description" content="Vérifiez en direct les restrictions d'eau (VigiEau) à votre adresse et ce que Camion Net peut assurer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16344F; --blue:#2E7DB8; --ink:#22303C; --muted:#63788A;
+    --panel:#FFFFFF; --wash:#EEF3F8; --line:#D5E0EA;
+    --lvl-none:#1E8E3E; --lvl-vig:#E9B800; --lvl-ale:#F08C00;
+    --lvl-alr:#E8410F; --lvl-cri:#9E1B1B;
+    --ok:#146C3A; --ok-bg:#E6F4EC; --ok-bd:#BFE3CD;
+    --no:#9E1B1B; --no-bg:#FBE5E5; --no-bd:#EFC2C2;
+    --na:#5B6B79; --na-bg:#EEF1F4; --na-bd:#D7DEE5;
+    --disp:"Archivo",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--body); background:
+      radial-gradient(1200px 500px at 50% -10%, #DCE8F2 0%, rgba(220,232,242,0) 60%), #F3F7FB;
+    min-height:100vh; padding:34px 16px 60px;
+  }
+  .cnw{
+    font-family:var(--body); color:var(--ink); max-width:680px; margin:0 auto;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; box-shadow:0 10px 30px rgba(22,52,79,.08);
+  }
+  .cnw__head{
+    background:var(--navy); color:#fff; padding:22px 26px 20px;
+    background-image:linear-gradient(180deg,#1b3e5e 0%,#16344F 100%);
+    border-bottom:3px solid var(--blue);
+  }
+  .cnw__brand{font-family:var(--disp); font-weight:800; letter-spacing:.06em; font-size:15px}
+  .cnw__title{font-family:var(--disp); font-weight:700; font-size:22px; line-height:1.15; margin:8px 0 4px}
+  .cnw__sub{color:#B7CCDE; font-size:13px; line-height:1.4}
+
+  .cnw__body{padding:22px 26px 8px}
+  .cnw__label{font-weight:600; font-size:13px; color:var(--navy); margin:0 0 8px}
+  .cnw__form{display:flex; gap:10px; flex-wrap:wrap}
+  .cnw__input{
+    flex:1 1 240px; min-width:0; font-family:var(--body); font-size:15px;
+    padding:13px 14px; border:1.5px solid var(--line); border-radius:10px; color:var(--ink);
+    background:#FBFDFF; transition:border-color .15s, box-shadow .15s;
+  }
+  .cnw__input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(46,125,184,.18)}
+  .cnw__btn{
+    font-family:var(--disp); font-weight:700; font-size:15px;
+    padding:13px 20px; border:none; border-radius:10px; cursor:pointer; color:#fff;
+    background:var(--blue); transition:background .15s, transform .05s;
+  }
+  .cnw__btn:hover{background:#276ca1}
+  .cnw__btn:active{transform:translateY(1px)}
+  .cnw__btn[disabled]{opacity:.6; cursor:progress}
+
+  .cnw__status{font-size:13.5px; color:var(--muted); padding:14px 2px 4px; min-height:18px}
+  .cnw__status.err{color:#B4231F}
+
+  /* échelle de sévérité — élément signature */
+  .scale{display:flex; gap:4px; margin:18px 0 6px}
+  .scale__seg{flex:1; height:12px; border-radius:3px; background:#E3EAF1; transition:height .2s, margin .2s, box-shadow .2s}
+  .scale__seg[data-i="0"]{--c:var(--lvl-none)} .scale__seg[data-i="1"]{--c:var(--lvl-vig)}
+  .scale__seg[data-i="2"]{--c:var(--lvl-ale)}  .scale__seg[data-i="3"]{--c:var(--lvl-alr)}
+  .scale__seg[data-i="4"]{--c:var(--lvl-cri)}
+  .scale.on-none .scale__seg[data-i="0"],.scale.on-vig .scale__seg[data-i="1"],
+  .scale.on-ale  .scale__seg[data-i="2"],.scale.on-alr .scale__seg[data-i="3"],
+  .scale.on-cri  .scale__seg[data-i="4"]{background:var(--c); height:20px; margin-top:-4px; box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .scale__ticks{display:flex; gap:4px; margin-bottom:16px}
+  .scale__tick{flex:1; font-size:10px; text-align:center; color:var(--muted); line-height:1.2; font-weight:500}
+
+  .lvlrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:2px 0 14px}
+  .lvlpill{display:inline-flex; align-items:center; font-family:var(--disp); font-weight:800;
+    font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; color:#fff; padding:7px 14px; border-radius:999px}
+  .lvladdr{font-size:12.5px; color:var(--muted)}
+
+  .svc-head{font-family:var(--disp); font-weight:700; font-size:13px; color:var(--navy); margin:2px 0 8px; letter-spacing:.01em}
+  .svc-list{display:flex; flex-direction:column; gap:10px}
+  .svc{display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:#fff}
+  .svc__i{font-size:22px; line-height:1}
+  .svc__main{flex:1; min-width:0}
+  .svc__t{font-family:var(--disp); font-weight:700; font-size:15px; color:var(--navy)}
+  .svc__d{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.45}
+  .badge{font-family:var(--disp); font-weight:800; font-size:12px; letter-spacing:.04em;
+    padding:8px 13px; border-radius:999px; white-space:nowrap; text-align:center}
+  .badge--ok{background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-bd)}
+  .badge--no{background:var(--no-bg); color:var(--no); border:1px solid var(--no-bd)}
+  .badge--na{background:var(--na-bg); color:var(--na); border:1px solid var(--na-bd)}
+  .svc--no{border-color:var(--no-bd); background:#FEF7F7}
+  .svc--ok{border-color:var(--ok-bd); background:#F6FBF8}
+
+  .rule{border:1px solid var(--line); border-left:4px solid var(--blue); background:var(--wash);
+    border-radius:10px; padding:14px 16px; margin:14px 0}
+  .rule__k{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); margin-bottom:5px}
+  .rule__t{font-size:13.5px; line-height:1.5; color:var(--ink); white-space:pre-line}
+
+  .frigos{display:flex; gap:12px; align-items:center; background:#ECF6F0; border:1px solid #CBE7D7;
+    border-radius:10px; padding:13px 16px; margin:14px 0 4px}
+  .frigos__i{font-size:20px}
+  .frigos__t{font-size:12.5px; line-height:1.45; color:#1E5B3C}
+  .frigos__t b{color:#164a30}
+
+  .links{display:flex; gap:16px; flex-wrap:wrap; margin:14px 0 2px; font-size:13px}
+  .links a{color:var(--blue); font-weight:600; text-decoration:none}
+  .links a:hover{text-decoration:underline}
+
+  .cnw__foot{padding:14px 26px 20px; border-top:1px solid var(--line); margin-top:14px}
+  .cnw__foot p{margin:0; font-size:11.5px; color:var(--muted); line-height:1.5}
+
+  .hidden{display:none}
+  @media (max-width:520px){ .cnw__title{font-size:20px} .svc{align-items:flex-start} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<div class="cnw" role="region" aria-label="Vérification des restrictions d'eau">
+  <div class="cnw__head">
+    <div class="cnw__brand">CAMION NET</div>
+    <div class="cnw__title">Pouvons-nous laver chez vous&nbsp;?</div>
+    <div class="cnw__sub">Entrez l'adresse de votre site. Nous consultons en direct les restrictions d'eau officielles (VigiEau) et indiquons, poste par poste, ce que nous pouvons assurer.</div>
+  </div>
+
+  <div class="cnw__body">
+    <p class="cnw__label" id="cnw-lab">Adresse du site</p>
+    <div class="cnw__form">
+      <input class="cnw__input" id="cnw-addr" type="text" aria-labelledby="cnw-lab"
+             placeholder="12 rue des Entrepôts, 94150 Rungis" autocomplete="off">
+      <button class="cnw__btn" id="cnw-go">Vérifier mon adresse</button>
+    </div>
+    <div class="cnw__status" id="cnw-status" role="status" aria-live="polite"></div>
+
+    <div class="frigos" id="cnw-frigos">
+      <span class="frigos__i">❄️</span>
+      <span class="frigos__t"><b>Transport de denrées&nbsp;?</b> Le nettoyage et la désinfection intérieurs de vos caisses frigorifiques relèvent de l'impératif sanitaire&nbsp;: nous les assurons <b>à tous les niveaux de restriction</b>.</span>
+    </div>
+
+    <div id="cnw-result" class="hidden">
+      <div class="scale" id="cnw-scale" aria-hidden="true">
+        <div class="scale__seg" data-i="0"></div>
+        <div class="scale__seg" data-i="1"></div>
+        <div class="scale__seg" data-i="2"></div>
+        <div class="scale__seg" data-i="3"></div>
+        <div class="scale__seg" data-i="4"></div>
+      </div>
+      <div class="scale__ticks">
+        <div class="scale__tick">Pas de<br>restriction</div>
+        <div class="scale__tick">Vigilance</div>
+        <div class="scale__tick">Alerte</div>
+        <div class="scale__tick">Alerte<br>renforcée</div>
+        <div class="scale__tick">Crise</div>
+      </div>
+
+      <div class="lvlrow">
+        <span class="lvlpill" id="cnw-pill"></span>
+        <span class="lvladdr" id="cnw-addrlabel"></span>
+      </div>
+
+      <div class="svc-head">À cette adresse&nbsp;:</div>
+      <div class="svc-list">
+        <div class="svc" id="cnw-svc-ext">
+          <span class="svc__i">🚿</span>
+          <div class="svc__main">
+            <div class="svc__t">Lavage extérieur — haute pression</div>
+            <div class="svc__d" id="cnw-ext-d"></div>
+          </div>
+          <span class="badge" id="cnw-ext-b"></span>
+        </div>
+        <div class="svc" id="cnw-svc-int">
+          <span class="svc__i">🧼</span>
+          <div class="svc__main">
+            <div class="svc__t">Lavage intérieur des caisses — sanitaire</div>
+            <div class="svc__d" id="cnw-int-d"></div>
+          </div>
+          <span class="badge" id="cnw-int-b"></span>
+        </div>
+      </div>
+
+      <div class="rule" id="cnw-rule">
+        <div class="rule__k">Règle officielle VigiEau — lavage de véhicules (professionnels)</div>
+        <div class="rule__t" id="cnw-ruletext"></div>
+      </div>
+
+      <div class="links" id="cnw-links"></div>
+    </div>
+  </div>
+
+  <div class="cnw__foot">
+    <p>Source&nbsp;: VigiEau / Propluvia — ministère de la Transition écologique. Lavage intérieur sanitaire&nbsp;: impératif sanitaire (règlement CE 852/2004). Information indicative&nbsp;; l'arrêté préfectoral applicable fait foi et la situation évolue quotidiennement.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const ADDR_API="https://api-adresse.data.gouv.fr/search/";
+  const VIGIEAU ="/api/vigieau"; // proxy local (server.js) → évite le CORS, données live
+  const SEV={pas_restriction:0,vigilance:1,alerte:2,alerte_renforcee:3,crise:4};
+  const SEV_CLASS=["on-none","on-vig","on-ale","on-alr","on-cri"];
+  const LVL_LABEL=["Pas de restriction","Vigilance","Alerte","Alerte renforcée","Crise"];
+  const LVL_COLOR=["#1E8E3E","#E9B800","#F08C00","#E8410F","#9E1B1B"];
+
+  const $=id=>document.getElementById(id);
+  const addr=$("cnw-addr"),go=$("cnw-go"),status=$("cnw-status"),result=$("cnw-result");
+
+  go.addEventListener("click",run);
+  addr.addEventListener("keydown",e=>{if(e.key==="Enter")run();});
+
+  function setStatus(t,err){status.textContent=t||""; status.classList.toggle("err",!!err);}
+  function badge(el,kind,txt){el.className="badge badge--"+kind; el.textContent=txt;}
+
+  async function run(){
+    const q=addr.value.trim();
+    if(q.length<5){setStatus("Précisez une adresse complète (numéro, rue, code postal).",true); return;}
+    go.disabled=true; result.classList.add("hidden"); setStatus("Localisation de l'adresse…");
+    try{
+      const gr=await fetch(`${ADDR_API}?q=${encodeURIComponent(q)}&limit=1`);
+      const gj=await gr.json();
+      if(!gj.features||!gj.features.length){setStatus("Adresse introuvable. Vérifiez l'orthographe ou ajoutez le code postal.",true); go.disabled=false; return;}
+      const f=gj.features[0], [lon,lat]=f.geometry.coordinates, label=f.properties.label;
+
+      setStatus("Consultation de VigiEau…");
+      const vr=await fetch(`${VIGIEAU}?lon=${lon}&lat=${lat}&profil=entreprise`);
+      if(vr.status===404){render({niveau:"pas_restriction",zone:null,label}); go.disabled=false; return;}
+      if(!vr.ok) throw new Error("http "+vr.status);
+
+      const data=await vr.json();
+      const zones=Array.isArray(data)?data:(data.zones||[data]);
+      let zone=zones.find(z=>z&&z.type==="AEP");
+      if(!zone) zone=zones.slice().sort((a,b)=>(SEV[b.niveauGravite]||0)-(SEV[a.niveauGravite]||0))[0];
+      render({niveau:(zone&&zone.niveauGravite)||"pas_restriction",zone,label});
+      go.disabled=false;
+    }catch(e){
+      setStatus("Vérification en direct indisponible depuis cette page. Consultez VigiEau ci-dessous.",true);
+      renderFallback(); go.disabled=false;
+    }
+  }
+
+  function findLavage(zone){
+    if(!zone||!zone.usages) return null;
+    return zone.usages.find(u=>/nettoy/i.test(u.thematique||"") && /lavage|v[ée]hicul/i.test(u.nom||"") && u.concerneEntreprise!==false)
+        || zone.usages.find(u=>/lavage|v[ée]hicul/i.test((u.nom||"")+(u.thematique||"")));
+  }
+
+  function render({niveau,zone,label}){
+    const sev=SEV[niveau]??0, crise=sev>=4;
+    setStatus(""); result.classList.remove("hidden");
+
+    $("cnw-scale").className="scale "+SEV_CLASS[sev];
+
+    const pill=$("cnw-pill");
+    pill.textContent="Niveau : "+LVL_LABEL[sev];
+    pill.style.background=LVL_COLOR[sev];
+    pill.style.color = (sev===1)?"#3a3300":"#fff";
+    $("cnw-addrlabel").textContent=label?("— "+label):"";
+
+    // 1) lavage extérieur (haute pression)
+    const ext=$("cnw-svc-ext");
+    if(crise){
+      badge($("cnw-ext-b"),"no","NON AUTORISÉ ICI");
+      $("cnw-ext-d").textContent="Lavage extérieur suspendu sur les bassins classés en crise de ce secteur. Appelez-nous : nous organisons le passage dès la levée, ou basculons sur l'hygiène des caisses.";
+      ext.className="svc svc--no";
+    }else{
+      badge($("cnw-ext-b"),"ok","AUTORISÉ");
+      $("cnw-ext-d").textContent="Réalisé au nettoyeur haute pression (~60 L/véhicule), autorisé à ce niveau de restriction.";
+      ext.className="svc svc--ok";
+    }
+
+    // 2) lavage intérieur des caisses (sanitaire) — toujours autorisé
+    badge($("cnw-int-b"),"ok","AUTORISÉ");
+    $("cnw-int-d").textContent="Nettoyage et désinfection des caisses frigorifiques — maintenus au titre de l'impératif sanitaire (règlement CE 852/2004), y compris en crise.";
+    $("cnw-svc-int").className="svc svc--ok";
+
+    // règle officielle VigiEau
+    const rule=$("cnw-rule"), rt=$("cnw-ruletext"), lav=findLavage(zone);
+    if(lav&&lav.description){rule.classList.remove("hidden"); rt.textContent=lav.description.trim();}
+    else if(sev===0){rule.classList.remove("hidden"); rt.textContent="Aucune restriction en vigueur à cette adresse pour l'usage professionnel.";}
+    else rule.classList.add("hidden");
+
+    // liens + téléchargement des arrêtés en vigueur
+    const links=$("cnw-links"); links.innerHTML="";
+    addLink(links,"https://vigieau.gouv.fr/","Ouvrir la fiche VigiEau ↗");
+    if(zone&&zone.arrete){
+      const dep=zone.departement?("-"+zone.departement):"", ar=zone.arrete;
+      if(ar.cheminFichier) addDownload(links,ar.cheminFichier,`arrete-restriction${dep}.pdf`,"⬇ Télécharger l'arrêté de restriction");
+      if(ar.cheminFichierArreteCadre) addDownload(links,ar.cheminFichierArreteCadre,`arrete-cadre${dep}.pdf`,"⬇ Arrêté cadre");
+    }
+    addLink(links,"mailto:contact@camionnet.fr","Nous contacter ↗");
+  }
+
+  function renderFallback(){
+    result.classList.remove("hidden");
+    $("cnw-scale").className="scale";
+    const pill=$("cnw-pill"); pill.textContent="Vérification indisponible"; pill.style.background="#16344F"; pill.style.color="#fff";
+    $("cnw-addrlabel").textContent="";
+    badge($("cnw-ext-b"),"na","À VÉRIFIER");
+    $("cnw-ext-d").textContent="Consultez VigiEau pour le niveau exact à votre adresse. Hors zone en crise, notre lavage haute pression reste autorisé.";
+    $("cnw-svc-ext").className="svc";
+    badge($("cnw-int-b"),"ok","AUTORISÉ");
+    $("cnw-int-d").textContent="Nettoyage/désinfection des caisses frigorifiques — maintenus au titre de l'impératif sanitaire (règlement CE 852/2004).";
+    $("cnw-svc-int").className="svc svc--ok";
+    $("cnw-rule").classList.add("hidden");
+    const links=$("cnw-links"); links.innerHTML="";
+    addLink(links,"https://vigieau.gouv.fr/","Ouvrir VigiEau ↗");
+    addLink(links,"mailto:contact@camionnet.fr","Nous contacter ↗");
+  }
+
+  function addLink(parent,href,text){
+    const a=document.createElement("a"); a.href=href; a.textContent=text;
+    if(href.indexOf("mailto:")!==0){a.target="_blank"; a.rel="noopener";}
+    parent.appendChild(a);
+  }
+
+  // Téléchargement local d'un PDF officiel via le proxy /api/arrete (force le download).
+  function addDownload(parent,pdfUrl,filename,text){
+    const a=document.createElement("a");
+    a.href="/api/arrete?url="+encodeURIComponent(pdfUrl)+"&name="+encodeURIComponent(filename);
+    a.textContent=text; a.setAttribute("download",filename);
+    parent.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>
